@@ -141,6 +141,18 @@ define Package/$(PKG_NAME)/conffiles
 /etc/config/qmodem_led
 endef
 
+define Package/$(PKG_NAME)/postinst
+#!/bin/sh
+[ -n "$${IPKG_INSTROOT}" ] && exit 0
+# Replacing /usr/share/qmodem/modem_dial.sh while it is running can make
+# the shell exit and leave the PDP up without a supervisor. Restart the
+# qmodem init/network services after an install/upgrade so a dropped link
+# is dialed again.
+[ -x /etc/init.d/qmodem_init ] && /etc/init.d/qmodem_init restart >/dev/null 2>&1
+[ -x /etc/init.d/qmodem_network ] && /etc/init.d/qmodem_network restart >/dev/null 2>&1
+exit 0
+endef
+
 define Build/Prepare
 endef
 
